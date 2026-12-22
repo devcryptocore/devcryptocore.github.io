@@ -124,38 +124,52 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     const metalsphere = document.getElementById('sphere');
-    const container = document.querySelector("#metalSphere");
+    const sphereSection = document.querySelector("#third_container");
     const lightline = document.querySelector(".light-line");
 
-    if (metalsphere && container) {
+    if (metalsphere && sphereSection) {
         const isMobile = window.innerWidth <= 768;
-        
-        ScrollTrigger.create({
-            trigger: "#metalSphere",
-            start: "top center",
-            end: isMobile ? "+=500" : "+=3000",
-            scrub: 1,
-            pin: !isMobile,
-            anticipatePin: 1,
-            onUpdate: self => {
-                const scrollProgress = self.progress;
-                const scale = Math.max(0.1, scrollProgress * 2);
-                const rotation = scrollProgress * 720;
-                const tamborder = scrollProgress * 10;
-                const tamshadow = scrollProgress * 35;
-                const linhe = scrollProgress * 120;
 
-                requestAnimationFrame(() => {
-                    if (lightline) {
-                        lightline.style.height = `${linhe}%`;
-                        lightline.style.opacity = 1;
-                    }
-                    metalsphere.style.transform = `translate(-50%, -50%) scale(${scale}) rotate(${rotation}deg)`;
-                    metalsphere.style.border = `${tamborder}px solid #cef951`;
-                    metalsphere.style.filter = `drop-shadow(0px 0px ${tamshadow}px #cef951)`;
-                });
+        // Initial state: animation is driven by scroll (no pin, so the section keeps its layout position).
+        gsap.set(metalsphere, {
+            xPercent: -50,
+            yPercent: -50,
+            scale: 0.15,
+            rotation: 0,
+            borderWidth: 0,
+            filter: "drop-shadow(0px 0px 0px #cef951)",
+            opacity: 1
+        });
+        if (lightline) gsap.set(lightline, { height: "0%", opacity: 0 });
+
+        const sphereTl = gsap.timeline({
+            defaults: { ease: "none" },
+            scrollTrigger: {
+                trigger: sphereSection,
+                start: "top 75%",
+                end: "bottom 25%",
+                scrub: 1,
+                pin: false,
+                invalidateOnRefresh: true
+                // markers: true,
             }
         });
+
+        sphereTl.to(metalsphere, {
+            scale: isMobile ? 1.4 : 2,
+            rotation: 540,
+            borderWidth: 8,
+            filter: "drop-shadow(0px 0px 35px #cef951)",
+            duration: 1
+        }, 0);
+
+        if (lightline) {
+            sphereTl.to(lightline, {
+                height: "85%",
+                opacity: 1,
+                duration: 1
+            }, 0);
+        }
     }
 
     const textleft = document.getElementById('lefttext');
